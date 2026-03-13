@@ -35,7 +35,7 @@ public class ApiRequest {
 	public ApiRequest() {}
 	
 	public ApiRequest(String messageContent) {
-		this.model = "grok-2-1212";
+		this.model = "grok-4";
 		this.messages = new ArrayList<ChatMessage>();
 		this.messages.add(new ChatMessage(messageContent));
 		this.temperature = 0.7;

@@ -17,9 +17,7 @@ public class Application {
 		final Component component = new Component();
 		component.getServers().add(Protocol.HTTP, 8081);
 		
-		final Router router = new Router(component.getContext().
-		
-	    createChildContext());
+		final Router router = new Router(component.getContext().createChildContext());
 
 		router.attach("/", new MainPageHandler());
 		
