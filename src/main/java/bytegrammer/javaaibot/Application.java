@@ -1,5 +1,9 @@
 package bytegrammer.javaaibot;
 
+
+import org.apache.derby.tools.ij;
+import java.io.InputStream; 
+import java.io.FileInputStream;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -34,11 +38,6 @@ public class Application {
 		
 		// Guard the restlet with BASIC authentication.
 		ChallengeAuthenticator guard = new ChallengeAuthenticator(null, ChallengeScheme.HTTP_BASIC, "testRealm");
-//		// Instantiates a Verifier of identifier/secret couples based on a simple Map.
-//		MapVerifier mapVerifier = new MapVerifier();
-//		// Load a single static login/secret pair.
-//		mapVerifier.getLocalSecrets().put("carlos", "secret".toCharArray());
-//		guard.setVerifier(mapVerifier);
 		
 		
 		DatabaseVerifier dbVerifier = new DatabaseVerifier(DERBY_URL, null, null);  // null user/pass if not needed for connection
@@ -64,29 +63,34 @@ public class Application {
 		}
 	}
 
+
+	
 	private static void initDB() {
-		// Example initialization code (run once)
-		try (Connection conn = DriverManager.getConnection(DERBY_URL);
-		     Statement stmt = conn.createStatement()) {
-		    
-		    stmt.executeUpdate(
-		        "CREATE TABLE users (" +
-		        "    username VARCHAR(50) PRIMARY KEY," +
-		        "    password VARCHAR(255) NOT NULL" +
-		        ")"
-		    );
-		    
-		    // Insert test user (plain text for demo!)
-		    stmt.executeUpdate(
-		        "INSERT INTO users (username, password) VALUES ('carlos', 'secret')"
-		    );
-		    
-		} catch (SQLException e) {
-		    // Table may already exist -> ignore or handle
-		    if (!e.getSQLState().equals("X0Y32")) {  // Derby "table already exists" code
-		        e.printStackTrace();
-		    }
-		}
+
 		
+	    String scriptPath = System.getenv("DB_INIT_SCRIPT"); // configurable!
+
+	    if (scriptPath == null) {
+	        throw new RuntimeException("DB_INIT_SCRIPT env variable not set");
+	    }
+
+	    try (Connection conn = DriverManager.getConnection(DERBY_URL);
+	         InputStream scriptStream = new FileInputStream(scriptPath)) {
+
+	        ij.runScript(
+	            conn,
+	            scriptStream,
+	            "UTF-8",
+	            System.out,
+	            "UTF-8"
+	        );
+
+	    } catch (SQLException e) {
+	        if (!"X0Y32".equals(e.getSQLState())) {
+	            e.printStackTrace();
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
 	}
 }

@@ -22,12 +22,7 @@ public class DatabaseVerifier implements Verifier {
         this.dbUser = dbUser;
         this.dbPassword = dbPassword;
 
-        // Load Derby embedded driver (optional in newer JDBC, but safe to keep)
-//        try {
-//            Class.forName("org.apache.derby.jdbc.EmbeddedDriver");
-//        } catch (ClassNotFoundException e) {
-//            throw new RuntimeException("Derby driver not found", e);
-//        }
+
     }
 
     @Override

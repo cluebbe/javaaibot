@@ -10,7 +10,6 @@ import org.restlet.representation.Representation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import bytegrammer.javaaibot.Constants;
 import bytegrammer.javaaibot.data.ApiRequest;
 import bytegrammer.javaaibot.data.ApiResponse;
 import bytegrammer.javaaibot.data.ClientRequest;
@@ -48,9 +47,11 @@ public class ChatbotHandler extends Restlet {
 				
 				Client client = ClientBuilder.newClient();
 				WebTarget webTarget = client.target("https://api.x.ai").path("/v1/chat/completions"); 
+				
+			    String apiKey = System.getenv("API_KEY");
 
 				ApiResponse apiResponse = webTarget.request(jakarta.ws.rs.core.MediaType.APPLICATION_JSON)
-						.header(HttpHeaders.AUTHORIZATION, "Bearer " + Constants.API_KEY)
+						.header(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
 						.accept(jakarta.ws.rs.core.MediaType.APPLICATION_JSON)
 						.post(Entity.entity(apiRequest, jakarta.ws.rs.core.MediaType.APPLICATION_JSON),
 								ApiResponse.class);
