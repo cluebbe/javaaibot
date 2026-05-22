@@ -41,17 +41,20 @@ src/main/java/bytegrammer/javaaibot/
 
 **1. Set required environment variables**
 
-```bash
-export API_KEY=your_xai_api_key
-export DB_INIT_SCRIPT=/path/to/init.sql
-```
+Both IDEs let you set environment variables in the run configuration:
 
-**2. Build and run**
+- **Eclipse:** right-click `Application.java` → *Run As → Run Configurations…*
+  → select your configuration → *Environment* tab → *Add* →
+  add `API_KEY` and `DB_INIT_SCRIPT`.
+- **IntelliJ:** right-click `Application.java` → *More Run/Debug →
+  Modify Run Configuration…* → *Environment variables* field →
+  add `API_KEY=your_key;DB_INIT_SCRIPT=/path/to/init.sql`.
 
-```bash
-mvn package
-java -jar target/javaaibot-*.jar
-```
+**2. Run the application**
+
+- **Eclipse:** right-click `Application.java` → *Run As → Java Application*.
+- **IntelliJ:** right-click `Application.java` → *Run 'Application.main()'*,
+  or click the green ▶ button next to the `main` method in the editor.
 
 **3. Test with curl**
 
@@ -60,6 +63,174 @@ curl -u admin:secret -X POST http://localhost:8081/chatbot \
   -H "Content-Type: application/json" \
   -d '{"request": "What is Java?", "impersonate": "Yoda"}'
 ```
+
+---
+
+## Maven Setup
+
+Maven is a build tool for Java. It downloads dependencies from the internet,
+compiles your code, runs tests, and packages everything into a JAR file — all
+from one command. The entire configuration lives in `pom.xml` at the root of
+your project.
+
+### Prerequisites
+
+A JDK 21 installation is all you need. Both Eclipse and IntelliJ bundle Maven,
+so no separate installation is required.
+
+### Creating a new Maven project
+
+**Eclipse (M2Eclipse built in)**
+
+1. *File → New → Maven Project*
+2. Check *Create a simple project* (skip archetype selection) or pick
+   `maven-archetype-quickstart` from the list.
+3. Fill in *Group Id* (`bytegrammer`), *Artifact Id* (`javaaibot`), *Version*
+   (`0.0.1-SNAPSHOT`), then click *Finish*.
+4. Eclipse automatically imports the project and downloads dependencies whenever
+   you save `pom.xml`.
+
+**IntelliJ IDEA**
+
+1. *File → New → Project*, select *Maven Archetype* on the left.
+2. Set *Name* (`javaaibot`), *GroupId* (`bytegrammer`), choose JDK 21.
+3. Pick `maven-archetype-quickstart` as the archetype, then click *Create*.
+4. IntelliJ syncs the project automatically; re-sync any time via the Maven
+   panel (*M* icon, top-right) → *Reload All Maven Projects*.
+
+### Anatomy of `pom.xml`
+
+```xml
+<project>
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Project coordinates — uniquely identify this artifact -->
+  <groupId>bytegrammer</groupId>
+  <artifactId>javaaibot</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+
+  <properties>
+    <!-- Set Java 21 for compile source, target, and release -->
+    <java.version>21</java.version>
+    <maven.compiler.source>${java.version}</maven.compiler.source>
+    <maven.compiler.target>${java.version}</maven.compiler.target>
+    <maven.compiler.release>${java.version}</maven.compiler.release>
+  </properties>
+
+  <dependencies>
+    <!-- … dependencies go here … -->
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- … build plugins go here … -->
+    </plugins>
+  </build>
+</project>
+```
+
+**Project coordinates** (`groupId:artifactId:version`) are the unique address
+of your artifact on Maven Central and in other projects' dependency lists.
+`SNAPSHOT` versions are development builds; remove the suffix for a release.
+
+### Adding a dependency
+
+1. Find the dependency on [Maven Central](https://central.sonatype.com/) or
+   [mvnrepository.com](https://mvnrepository.com/).
+2. Copy the `<dependency>` block from the search result.
+3. Paste it inside the `<dependencies>` section in `pom.xml`.
+4. Save `pom.xml` — Eclipse downloads it automatically. In IntelliJ click
+   *Reload All Maven Projects* in the Maven panel if it does not sync on its own.
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>com.fasterxml.jackson.core</groupId>
+    <artifactId>jackson-databind</artifactId>
+    <version>2.19.0</version>
+  </dependency>
+</dependencies>
+```
+
+The optional `<scope>` tag controls when the dependency is available:
+
+| Scope | Available at | Packaged in JAR |
+|---|---|---|
+| *(none / compile)* | compile + runtime + test | yes |
+| `test` | test only | no |
+| `provided` | compile + test | no (container provides it) |
+| `runtime` | runtime + test | yes |
+
+### Dependencies used in this project
+
+```xml
+<!-- Restlet — HTTP server framework -->
+<dependency>
+    <groupId>org.restlet</groupId>
+    <artifactId>org.restlet</artifactId>
+    <version>2.5.1</version>
+</dependency>
+
+<!-- Jackson — JSON serialisation / deserialisation -->
+<dependency>
+    <groupId>com.fasterxml.jackson.core</groupId>
+    <artifactId>jackson-core</artifactId>
+    <version>2.19.0</version>
+</dependency>
+
+<!-- Jersey — JAX-RS HTTP client (calls the xAI API) -->
+<dependency>
+    <groupId>org.glassfish.jersey.core</groupId>
+    <artifactId>jersey-client</artifactId>
+    <version>3.1.10</version>
+</dependency>
+<!-- Jersey DI — required runtime wiring for the Jersey client -->
+<dependency>
+    <groupId>org.glassfish.jersey.inject</groupId>
+    <artifactId>jersey-hk2</artifactId>
+    <version>3.1.10</version>
+</dependency>
+<!-- Jersey Jackson bridge — lets Jersey serialise POJOs to JSON -->
+<dependency>
+    <groupId>org.glassfish.jersey.media</groupId>
+    <artifactId>jersey-media-json-jackson</artifactId>
+    <version>3.1.10</version>
+</dependency>
+
+<!-- Apache Derby — embedded SQL database -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derby</artifactId>
+    <version>10.17.1.0</version>
+</dependency>
+<!-- Derby tools — provides the ij.runScript helper for SQL scripts -->
+<dependency>
+    <groupId>org.apache.derby</groupId>
+    <artifactId>derbytools</artifactId>
+    <version>10.17.1.0</version>
+</dependency>
+
+<!-- JUnit 5 — unit tests (test scope: not included in the JAR) -->
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter-engine</artifactId>
+    <version>5.10.2</version>
+    <scope>test</scope>
+</dependency>
+```
+
+### Running the application from the IDE
+
+**Eclipse**
+
+Right-click `Application.java` in the *Package Explorer* → *Run As →
+Java Application*. Eclipse compiles the project automatically before launching.
+
+**IntelliJ IDEA**
+
+Open `Application.java`, then either:
+- Click the green ▶ gutter icon next to the `main` method, or
+- Right-click anywhere in the file → *Run 'Application.main()'*.
 
 ---
 
